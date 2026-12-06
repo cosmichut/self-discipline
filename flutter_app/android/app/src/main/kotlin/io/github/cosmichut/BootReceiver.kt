@@ -20,6 +20,13 @@ class BootReceiver : BroadcastReceiver() {
             } catch (_: Exception) {}
         }
 
+        // 存在限额时恢复守护服务（关闭行走检测后限额计时依赖它保活）
+        if (LockManager.hasAppLimits(context)) {
+            try {
+                GuardianService.start(context)
+            } catch (_: Exception) {}
+        }
+
         // 无障碍服务曾开启但重启后失效（荣耀等 ROM 会撤销侧载应用的无障碍）→ 通知提醒
         if (LockManager.wasAccessibilityEnabled(context) &&
             !LockAccessibilityService.isEnabled(context)

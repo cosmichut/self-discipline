@@ -40,8 +40,9 @@ An Android app that helps you focus on study/work and put your phone down while 
 ### 3. Daily App Limits
 - Set a daily usage cap (10–120 min) for ANY installed launcher app (searchable picker)
 - When the cap is hit, an accessibility overlay covers the app ("See you tomorrow")
-- Screen-off time doesn't count; resets daily at midnight
+- Only real foreground use counts: screen-off time, lock screens, and overlays never accrue; resets daily at midnight
 - Emergency release: hold bottom-center for **2 minutes** (deliberately costly)
+- While any limit exists, a lightweight guard service stays resident (no sensors, no wake lock — negligible battery) so usage tracking stays accurate even with walking detection off
 
 ### 4. Stats
 - Total focus time, consecutive days, success/failure counts, walking interventions
@@ -116,6 +117,7 @@ cd flutter_app && flutter test
 | WAKE_LOCK | Sensor sampling with screen off | Walking feature |
 | RECEIVE_BOOT_COMPLETED | Restore detection/locks after reboot | Recommended |
 | Ignore battery optimizations | Keep the detection service alive | Recommended |
+| Usage access | Foreground detection boost: reliably identifies the foreground app on foldables/split-screen/gesture switches (local query only) | Optional |
 | Device admin | Uninstall protection only | Optional |
 
 The app picker for limits uses a `<queries>` launcher-intent declaration (official exemption) — **no QUERY_ALL_PACKAGES** permission.

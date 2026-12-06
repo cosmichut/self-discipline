@@ -62,6 +62,13 @@ class NativeService {
   static Future<void> openAccessibilitySettings() =>
       _channel.invokeMethod('openAccessibilitySettings');
 
+  /// 使用情况访问权限（可选增强）：已授予返回 true
+  static Future<bool> hasUsageAccess() async =>
+      await _channel.invokeMethod<bool>('hasUsageAccess') ?? false;
+
+  static Future<void> openUsageAccessSettings() =>
+      _channel.invokeMethod('openUsageAccessSettings');
+
   static Future<void> requestDeviceAdmin() =>
       _channel.invokeMethod('requestDeviceAdmin');
 

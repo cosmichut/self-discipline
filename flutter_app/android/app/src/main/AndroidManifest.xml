@@ -64,6 +64,17 @@
                 android:value="行走安全检测：通过加速度传感器判断用户是否在行走，行走时锁定屏幕防止看手机" />
         </service>
 
+        <!-- 限额守护前台服务：存在任一应用限额时常驻保活（关闭行走检测后
+             防止 ROM 杀进程导致限额计时丢失），无传感器无唤醒锁 -->
+        <service
+            android:name=".GuardianService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="应用限额守护：保持进程存活以统计限额应用的每日使用时长" />
+        </service>
+
         <!-- 锁定执行器（无障碍服务） -->
         <service
             android:name=".LockAccessibilityService"

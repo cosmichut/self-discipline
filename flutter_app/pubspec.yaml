@@ -1,7 +1,7 @@
 name: self_discipline
 description: 自律助手 - 帮助你专注学习和工作，走路时不看手机
 publish_to: 'none'
-version: 1.1.21
+version: 1.1.25
 repository: https://github.com/cosmichut/self-discipline
 
 environment:

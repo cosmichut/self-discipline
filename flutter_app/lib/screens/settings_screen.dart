@@ -331,6 +331,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _load();
             },
           ),
+          _buildPermTile(
+            icon: Icons.visibility,
+            title: S.tr('perm_usage_access'),
+            subtitle: S.tr('usage_access_sub'),
+            granted: _permStatus['usage_access'] == true,
+            onTap: () async {
+              if (_permStatus['usage_access'] == true) return;
+              final go = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: Text(S.tr('usage_access_dialog_title')),
+                  content: SingleChildScrollView(
+                    child: Text(S.tr('usage_access_dialog_body')),
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: Text(S.tr('cancel')),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: Text(S.tr('usage_access_go')),
+                    ),
+                  ],
+                ),
+              );
+              if (go == true) {
+                await NativeService.openUsageAccessSettings();
+                // 从系统设置返回后刷新
+                Future.delayed(const Duration(seconds: 1), _load);
+              }
+            },
+          ),
           ListTile(
             leading: const Icon(Icons.rocket_launch),
             title: Text(S.tr('background_protection')),

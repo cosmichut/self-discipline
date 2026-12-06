@@ -53,6 +53,8 @@ class MainActivity : FlutterActivity() {
                         val enabled = call.argument<Boolean>("enabled") ?: false
                         LockManager.setWalkingEnabled(this, enabled)
                         if (enabled) WalkingService.start(this) else WalkingService.stop(this)
+                        // 行走服务停止后，若存在限额需由守护服务接管进程保活
+                        syncGuardianService()
                         result.success(null)
                     }
                     "isWalkingEnabled" -> result.success(LockManager.isWalkingEnabled(this))
@@ -64,6 +66,24 @@ class MainActivity : FlutterActivity() {
                     "getWalkingThreshold" ->
                         result.success(LockManager.getWalkingThreshold(this).toDouble())
                     "getPermissionStatus" -> result.success(getPermissionStatus())
+                    "hasUsageAccess" -> result.success(UsageTracker.hasPermission(this))
+                    "openUsageAccessSettings" -> {
+                        try {
+                            // 带 data uri 的方式多数 ROM 会直达本应用条目
+                            startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+                                data = Uri.parse("package:$packageName")
+                            })
+                        } catch (_: Exception) {
+                            try {
+                                startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                            } catch (_: Exception) {
+                                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                    data = Uri.parse("package:$packageName")
+                                })
+                            }
+                        }
+                        result.success(null)
+                    }
                     "openAccessibilitySettings" -> {
                         try {
                             // 附带组件名参数，支持的 ROM 会直接高亮本服务条目
@@ -134,11 +154,13 @@ class MainActivity : FlutterActivity() {
                         val pkg = call.argument<String>("package") ?: ""
                         val minutes = call.argument<Int>("minutes") ?: 30
                         if (pkg.isNotEmpty()) LockManager.setAppLimit(this, pkg, minutes)
+                        syncGuardianService()
                         result.success(null)
                     }
                     "removeAppLimit" -> {
                         val pkg = call.argument<String>("package") ?: ""
                         if (pkg.isNotEmpty()) LockManager.removeAppLimit(this, pkg)
+                        syncGuardianService()
                         result.success(null)
                     }
                     else -> result.notImplemented()
@@ -188,6 +210,7 @@ class MainActivity : FlutterActivity() {
             "notification" to notifGranted,
             "phone" to phoneGranted,
             "battery_ignored" to batteryIgnored,
+            "usage_access" to UsageTracker.hasPermission(this),
             "walking_service_running" to LockManager.isWalkingServiceAlive(this),
         )
     }
@@ -304,6 +327,8 @@ class MainActivity : FlutterActivity() {
         if (LockManager.isWalkingEnabled(this)) {
             WalkingService.start(this)
         }
+        // 限额守护：存在限额时保证进程存活（关闭行走检测后计时依赖它）
+        syncGuardianService()
         val filter = IntentFilter(LockManager.ACTION_LOCK_STATE_CHANGED)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(stateReceiver, filter, RECEIVER_NOT_EXPORTED)
@@ -319,5 +344,19 @@ class MainActivity : FlutterActivity() {
         try {
             unregisterReceiver(stateReceiver)
         } catch (_: Exception) {}
+    }
+
+    /**
+     * 限额守护服务同步：存在任一限额 → 确保运行；无限额 → 停止。
+     * 关闭行走检测后，守护服务是限额计时与悬浮层的进程保活来源。
+     */
+    private fun syncGuardianService() {
+        if (LockManager.hasAppLimits(this)) {
+            try {
+                GuardianService.start(this)
+            } catch (_: Exception) {}
+        } else {
+            GuardianService.stop(this)
+        }
     }
 }

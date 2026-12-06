@@ -94,6 +94,14 @@ class S {
     'phone_perm_sub': '来电豁免',
     'admin_perm_sub': '卸载保护',
     'battery_perm_sub': '保证行走检测持续运行',
+    'perm_usage_access': '前台识别增强（可选）',
+    'usage_access_sub': '折叠屏分屏/手势切换场景下更可靠地识别前台应用',
+    'usage_access_dialog_title': '开启前台识别增强？',
+    'usage_access_dialog_body':
+        '折叠屏分屏、悬浮窗、手势快速切换等场景下，系统可能不给应用发送窗口事件，导致限额计时与锁定覆盖失效。\n\n'
+        '开启"使用情况访问"后，应用可直接查询当前前台应用（仅本机查询，无网络权限，数据不出设备）。\n\n'
+        '该权限为可选增强，不开启也不影响其他功能。',
+    'usage_access_go': '去开启',
     'background_protection': '后台运行保护（自启动）',
     'background_protection_sub': '行走检测频繁停止时设置：跳转厂商自启动管理页',
     'others': '其他',
@@ -224,6 +232,16 @@ class S {
     'phone_perm_sub': 'Call exemption',
     'admin_perm_sub': 'Uninstall protection',
     'battery_perm_sub': 'Keeps walking detection alive',
+    'perm_usage_access': 'Foreground Detection Boost (optional)',
+    'usage_access_sub': 'Reliably identifies the foreground app on foldables, split-screen and gesture switches',
+    'usage_access_dialog_title': 'Enable foreground detection boost?',
+    'usage_access_dialog_body':
+        'On foldable split-screen, floating windows and fast gesture switches, the system may not deliver window events '
+        'to the app, breaking usage tracking and limit overlays.\n\n'
+        'With "Usage access" granted, the app can query the current foreground app directly '
+        '(local query only — no network permission, data never leaves the device).\n\n'
+        'This is an optional enhancement; everything else works without it.',
+    'usage_access_go': 'Enable',
     'background_protection': 'Background Protection (Auto-start)',
     'background_protection_sub': 'If walking detection stops often: open OEM auto-start settings',
     'others': 'Others',

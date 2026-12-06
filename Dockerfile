@@ -22,10 +22,12 @@ RUN mkdir -p ${ANDROID_HOME}/cmdline-tools && \
     rm /tmp/cmdline-tools.zip
 
 # SDK 平台、构建工具、NDK（版本与 android/app/build.gradle 对应）
+# build-tools;33.0.1：AGP/lint 构建链会按默认版本请求它，固化进镜像
+# 避免每次构建在临时容器内联网下载（网络抖动导致构建失败）
 RUN yes | sdkmanager --licenses && \
     yes | sdkmanager \
     "platforms;android-34" "platforms;android-35" \
-    "build-tools;34.0.0" "build-tools;35.0.0" \
+    "build-tools;33.0.1" "build-tools;34.0.0" "build-tools;35.0.0" \
     "ndk;25.1.8937393"
 
 # Flutter SDK（3.27.1 stable）

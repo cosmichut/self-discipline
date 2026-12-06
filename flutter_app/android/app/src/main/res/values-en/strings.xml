@@ -5,6 +5,8 @@
     <string name="accessibility_service_summary">Keeps the focus screen in front during lock sessions</string>
     <string name="walking_channel_name">Walking Detection</string>
     <string name="walking_notification_text">Walking detection is running: the screen locks while you walk</string>
+    <string name="guardian_channel_name">App Limit Guard</string>
+    <string name="guardian_notification_text">Limit guard is running: tracking daily usage of limited apps</string>
     <string name="lock_title_focus">Focusing</string>
     <string name="lock_title_walking">Walking — please don\'t look at your phone</string>
     <string name="lock_hint">Put down your phone and focus on the moment</string>

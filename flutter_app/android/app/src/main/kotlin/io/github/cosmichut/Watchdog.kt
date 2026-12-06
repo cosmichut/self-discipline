@@ -20,7 +20,8 @@ import androidx.core.app.NotificationCompat
  *
  * 巡检内容：
  * 1. 行走检测开启但服务被杀 → 拉起
- * 2. 无障碍服务曾经开启但现在失效 → 发系统通知提醒用户（点击直达设置页）
+ * 2. 存在限额但守护服务被杀 → 拉起（关闭行走检测后限额计时靠它保活）
+ * 3. 无障碍服务曾经开启但现在失效 → 发系统通知提醒用户（点击直达设置页）
  */
 object WatchdogScheduler {
 
@@ -53,7 +54,16 @@ class WatchdogReceiver : BroadcastReceiver() {
             } catch (_: Exception) {}
         }
 
-        // 2. 无障碍服务失效提醒（曾经开启过但现在没了 → 多半是 ROM 撤销）
+        // 2. 复活限额守护服务（关闭行走检测后，限额计时靠它保活）
+        if (LockManager.hasAppLimits(context) &&
+            !LockManager.isGuardianAlive(context)
+        ) {
+            try {
+                GuardianService.start(context)
+            } catch (_: Exception) {}
+        }
+
+        // 3. 无障碍服务失效提醒（曾经开启过但现在没了 → 多半是 ROM 撤销）
         if (LockManager.wasAccessibilityEnabled(context) &&
             !LockAccessibilityService.isEnabled(context)
         ) {

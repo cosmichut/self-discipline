@@ -28,6 +28,9 @@ android {
     namespace "io.github.cosmichut"
     compileSdk 35
     ndkVersion "25.1.8937393"
+    // 固定为镜像中已安装的版本，避免 Gradle 每次构建联网下载默认 build-tools
+    //（网络抖动时整个构建失败）
+    buildToolsVersion "35.0.0"
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8

@@ -34,6 +34,7 @@ object LockManager {
     private const val KEY_LAST_SUCCESS_DATE = "last_success_date"
     private const val KEY_WALKING_INTERVENTIONS = "walking_interventions"
     private const val KEY_WALKING_HEARTBEAT = "walking_heartbeat"
+    private const val KEY_GUARDIAN_HEARTBEAT = "guardian_heartbeat"
     private const val KEY_WALKING_MODE = "walking_mode"
     private const val KEY_ACCESSIBILITY_WAS_ENABLED = "accessibility_was_enabled"
     private const val KEY_APP_LIMITS = "app_limits"   // StringSet，元素格式 "pkg:minutes"
@@ -187,6 +188,18 @@ object LockManager {
         return last > 0 && System.currentTimeMillis() - last < 90_000
     }
 
+    // ---------- 限额守护服务心跳（关闭行走检测后，靠它保住限额计时） ----------
+
+    fun touchGuardianHeartbeat(ctx: Context) {
+        prefs(ctx).edit().putLong(KEY_GUARDIAN_HEARTBEAT, System.currentTimeMillis()).apply()
+    }
+
+    /** 90 秒内心跳存在视为守护服务存活 */
+    fun isGuardianAlive(ctx: Context): Boolean {
+        val last = prefs(ctx).getLong(KEY_GUARDIAN_HEARTBEAT, 0)
+        return last > 0 && System.currentTimeMillis() - last < 90_000
+    }
+
     // ---------- 行走检测模式（"step" / "variance"，诊断展示用） ----------
 
     fun setWalkingMode(ctx: Context, mode: String) {
@@ -241,6 +254,9 @@ object LockManager {
             }
             .filter { it.second > 0 }
             .toMap()
+
+    /** 是否配置了任一应用限额（决定是否需要守护服务保活） */
+    fun hasAppLimits(ctx: Context): Boolean = getAppLimits(ctx).isNotEmpty()
 
     fun setAppLimit(ctx: Context, pkg: String, minutes: Int) {
         val map = getAppLimits(ctx).toMutableMap()

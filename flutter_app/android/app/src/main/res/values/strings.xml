@@ -5,6 +5,8 @@
     <string name="accessibility_service_summary">锁定期间保持专注界面在前台</string>
     <string name="walking_channel_name">行走检测</string>
     <string name="walking_notification_text">行走检测运行中：走路时将自动锁定屏幕</string>
+    <string name="guardian_channel_name">限额守护</string>
+    <string name="guardian_notification_text">限额守护运行中：统计限额应用的每日使用时长</string>
     <string name="lock_title_focus">专注中</string>
     <string name="lock_title_walking">行走中，请勿看手机</string>
     <string name="lock_hint">放下手机，专注当下</string>
